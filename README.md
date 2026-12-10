@@ -47,11 +47,18 @@ PyTorch implementation of **"Noisy-shapelet: A Neuro-Symbolic Approach for Insta
 
 4. **Noisy Label Gradual Updating:** To steadily reduce the effective noise rate $\eta$ without amplifying erroneous corrections, target labels $y_t$ are updated via Exponential Moving Average (EMA, $\beta=0.8$):
 
-$$y_t = \begin{cases} \tilde{y}, & \text{if } x \in \mathcal{C} \\ \beta \cdot y_{t-1} + (1 - \beta) \cdot \hat{y}, & \text{if } x \in \mathcal{N} \end{cases}$$
+```math
+y_t = \begin{cases}
+\tilde{y}, & \text{if } x \in \mathcal{C} \\
+\beta \cdot y_{t-1} + (1 - \beta) \cdot \hat{y}, & \text{if } x \in \mathcal{N}
+\end{cases}
+```
 
 The overall robust training objective is:
 
-$$\mathcal{L} = CE(f_1(\mathbf{s}), y_t) + \alpha \cdot CE(f_2(\mathbf{s}), y_{\text{soft}}) + \gamma \cdot \text{dists} + \delta \cdot \text{sims}$$
+```math
+\mathcal{L} = CE(f_1(\mathbf{s}), y_t) + \alpha \cdot CE(f_2(\mathbf{s}), y_{\text{soft}}) + \gamma \cdot \text{dists} + \delta \cdot \text{sims}
+```
 
 ---
 
