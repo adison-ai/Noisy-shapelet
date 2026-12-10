@@ -36,14 +36,14 @@ PyTorch implementation of **"Noisy-shapelet: A Neuro-Symbolic Approach for Insta
 
 **Noisy-shapelet** comprises four tightly coupled modules:
 
-1. **Shapelet Model Warm-up Learning:** Trains a standard differentiable Shapelet model for 20 warm-up epochs to initialize a shapelet set $\mathbf{S}=\{S_0,\dots,S_{n-1}\}$ and equip the primary classifier $f_1(\cdot)$ with preliminary discriminative capability.
-2. **Acquiring a Clean Subset:** In each robust training epoch, every sample $x_i$ is compared against its top-$nn$ nearest neighbors ($nn=\max(5, \lfloor 1\% \times N_{\text{train}}\rfloor)$, self-excluded) by cosine similarity in shapelet feature space $\mathbf{s}$. If the strict majority neighbor label matches $\tilde{y}_i$, $x_i$ enters the clean subset $\mathcal{C}$; otherwise, it enters the noisy subset $\mathcal{N}$.
-3. **Multiple Shapelets Feature Fitting:** Using $\mathcal{C}$, each shapelet $S$ estimates a latent class-probability distribution $p_S(c)$ from its top-$k$ closest clean samples ($k = \text{clamp}(\lfloor 1\%\times|\mathcal{C}|\rfloor, 1, 10)$). Each sample $x_i$ then aggregates $p_S(c)$ over its top-$m$ ($m=2$) length-normalized best-matching shapelets to form a **part-level soft label** $y_{\text{soft}}$. An auxiliary classifier $f_2(\cdot)$ is trained with $loss\_part = \alpha \cdot CE(f_2(\mathbf{s}), y_{\text{soft}})$ ($\alpha=1.0$) to refine shapelet shapes and amplitudes without interfering with $f_1(\cdot)$.
+1. **Shapelet Model Warm-up Learning:** Trains a standard differentiable Shapelet model for 20 warm-up epochs to initialize a shapelet set $\mathbf{S}$ ($S_0, \dots, S_{n-1}$) and equip the primary classifier $f_1(\cdot)$ with preliminary discriminative capability.
+2. **Acquiring a Clean Subset:** In each robust training epoch, every sample $x_i$ is compared against its top-*nn* nearest neighbors ($nn = \max(5, \lfloor 0.01 \times N_{\text{train}} \rfloor)$, self-excluded) by cosine similarity in shapelet feature space $\mathbf{s}$. If the strict majority neighbor label matches $\tilde{y}_i$, $x_i$ enters the clean subset $\mathcal{C}$; otherwise, it enters the noisy subset $\mathcal{N}$.
+3. **Multiple Shapelets Feature Fitting:** Using $\mathcal{C}$, each shapelet $S$ estimates a latent class-probability distribution $p_S(c)$ from its top-*k* closest clean samples ($k = \min(\max(1, \lfloor 0.01 \times \lvert \mathcal{C} \rvert \rfloor), 10)$). Each sample $x_i$ then aggregates $p_S(c)$ over its top-*m* ($m=2$) length-normalized best-matching shapelets to form a **part-level soft label** $y_{\text{soft}}$. An auxiliary classifier $f_2(\cdot)$ is trained with $\mathcal{L}_{\text{part}} = \alpha \cdot CE(f_2(\mathbf{s}), y_{\text{soft}})$ ($\alpha=1.0$) to refine shapelet shapes and amplitudes without interfering with $f_1(\cdot)$.
 
 <p align="center">
   <img src="figure/part-v2.png" width="90%" alt="Part-level soft label generation">
 </p>
-<p align="center"><em>Figure 3: Illustration of part-level soft-label ($y_{\text{soft}}$) generation in Multiple Shapelets Feature Fitting (shown on CWRU with $m=2$).</em></p>
+<p align="center"><em>Figure 3: Illustration of part-level soft-label (y<sub>soft</sub>) generation in Multiple Shapelets Feature Fitting (shown on CWRU with m = 2).</em></p>
 
 4. **Noisy Label Gradual Updating:** To steadily reduce the effective noise rate $\eta$ without amplifying erroneous corrections, target labels $y_t$ are updated via Exponential Moving Average (EMA, $\beta=0.8$):
 
@@ -67,7 +67,7 @@ The overall robust training objective is:
 - **Inherent Robustness of Symbolic Shapelet Features:** When trained on instance-level noisy labels, pure neural baselines struggle to distinguish feature-similar classes and tend to overfit corrupted annotations. Conversely, symbolic shapelet features base predictions on **local subsequence shapes and amplitudes** closely matching raw waveforms rather than solely fitting noisy labels—allowing even the plain Shapelet backbone to outperform pure neural architectures by **+16.93%** and noisy-label neural baselines by **+9.69%**.
 - **Multi-Module Synergy on the Shapelet Backbone:** Built upon the Shapelet backbone, multiple noise-robust modules cooperate and reinforce each other across epochs:
   - *Warm-up* establishes an initial feature space where *clean-subset selection* identifies reliable samples without trusting all annotations.
-  - *Multiple shapelets feature fitting* ($loss\_part$) prevents shapelet representations from overfitting wrong labels via the auxiliary head $f_2(\cdot)$.
+  - *Multiple shapelets feature fitting* ($\mathcal{L}_{\text{part}}$) prevents shapelet representations from overfitting wrong labels via the auxiliary head $f_2(\cdot)$.
   - *Gradual EMA label updating* directly lowers the effective noise rate $\eta$ (removing label updating drops average accuracy by **7.38%**) while preventing aggressive hard-label updates from causing collapse under high noise (removing EMA causes a **4.33%** drop).
   - Cleaner representations improve subsequent sample selection and label correction, forming a positive feedback loop until robust convergence (**+5.48%** over Shapelet; **+15.17%** over neural baselines).
 
@@ -78,7 +78,7 @@ The overall robust training objective is:
 Prior TSC noisy-label evaluations rely heavily on synthetic random noise (`Sym`, `Asym`, `S+A`), which assumes independent or hand-specified class flips and fails to reflect real-world inter-class confusion. We introduce two instance-level noise generators driven by a lightweight weak classifier $f_w(\cdot)$ trained on a few-shot class-balanced subset $\mathcal{S}$:
 
 - **`ins_feat` (Instance-feature Noisy Label):** Directly uses the underfitted predictions $\tilde{y}_i = f_w(x_i)$ as noisy labels, naturally capturing feature-level ambiguity between semantically similar classes.
-- **`ins_cond` (Instance-conditional-flip Noisy Label):** Computes the instance-derived noise transition matrix $T = P(\tilde{y}\mid y)$ from $f_w$'s predictions and flips each sample's label according to $T$. `Ins_cond` applies a class-indexed flip using $T$ estimated from $f_w$ trained on few-shot instances; thus, although the final flip is class-indexed, $T$ is instance-derived rather than a hand-specified class prior.
+- **`ins_cond` (Instance-conditional-flip Noisy Label):** Computes the instance-derived noise transition matrix $T = P(\tilde{y}\mid y)$ from the predictions of $f_w$ and flips each sample's label according to $T$. `Ins_cond` applies a class-indexed flip using $T$ estimated from $f_w$ trained on few-shot instances; thus, although the final flip is class-indexed, $T$ is instance-derived rather than a hand-specified class prior.
 
 **Advantages:** Both methods produce **controlled, class-confusable noisy labels** that emulate real-world annotation errors (indirectly validated against human-annotated CIFAR-10N in the Supplementary Materials) without requiring domain expertise or costly manual labeling, offering a significantly more realistic and challenging benchmark than random-level noise.
 
