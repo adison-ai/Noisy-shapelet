@@ -6,7 +6,8 @@
 
 <sup>1</sup>School of Computer Science, Northwestern Polytechnical University, Xi'an, China<br>
 <sup>2</sup>School of Astronautics, Beihang University, Beijing, China<br>
-<sup>3</sup>QiYuanLab, Beijing, China
+<sup>3</sup>QiYuanLab, Beijing, China<br>
+<sup>*</sup>Corresponding author.
 
 </div>
 
@@ -36,9 +37,9 @@ PyTorch implementation of **"Noisy-shapelet: A Neuro-Symbolic Approach for Insta
 
 **Noisy-shapelet** comprises four tightly coupled modules:
 
-1. **Shapelet Model Warm-up Learning:** Trains a standard differentiable Shapelet model for 20 warm-up epochs to initialize a shapelet set $\mathbf{S}$ ($S_0, \dots, S_{n-1}$) and equip the primary classifier $f_1(\cdot)$ with preliminary discriminative capability.
-2. **Acquiring a Clean Subset:** In each robust training epoch, every sample $x_i$ is compared against its top-*nn* nearest neighbors ($nn = \max(5, \lfloor 0.01 \times N_{\text{train}} \rfloor)$, self-excluded) by cosine similarity in shapelet feature space $\mathbf{s}$. If the strict majority neighbor label matches $\tilde{y}_i$, $x_i$ enters the clean subset $\mathcal{C}$; otherwise, it enters the noisy subset $\mathcal{N}$.
-3. **Multiple Shapelets Feature Fitting:** Using $\mathcal{C}$, each shapelet $S$ estimates a latent class-probability distribution $p_S(c)$ from its top-*k* closest clean samples ($k = \min(\max(1, \lfloor 0.01 \times \lvert \mathcal{C} \rvert \rfloor), 10)$). Each sample $x_i$ then aggregates $p_S(c)$ over its top-*m* ($m=2$) length-normalized best-matching shapelets to form a **part-level soft label** $y_{\text{soft}}$. An auxiliary classifier $f_2(\cdot)$ is trained with $\mathcal{L}_{\text{part}} = \alpha \cdot CE(f_2(\mathbf{s}), y_{\text{soft}})$ ($\alpha=1.0$) to refine shapelet shapes and amplitudes without interfering with $f_1(\cdot)$.
+1. **Shapelet Model Warm-up Learning:** Trains a standard differentiable Shapelet model for 20 warm-up epochs to initialize a shapelet set $`\mathbf{S} = \{S_0, \dots, S_{n-1}\}`$ and equip the primary classifier $f_1(\cdot)$ with preliminary discriminative capability.
+2. **Acquiring a Clean Subset:** In each robust training epoch, every sample $x_i$ is compared against its top-*nn* nearest neighbors ($`nn = \max(5, \lfloor 0.01 \times N_{\text{train}} \rfloor)`$, self-excluded) by cosine similarity in shapelet feature space $\mathbf{s}$. If the strict majority neighbor label matches $\tilde{y}_i$, $x_i$ enters the clean subset $\mathcal{C}$; otherwise, it enters the noisy subset $\mathcal{N}$.
+3. **Multiple Shapelets Feature Fitting:** Using $\mathcal{C}$, each shapelet $S$ estimates a latent class-probability distribution $p_S(c)$ from its top-*k* closest clean samples ($`k = \min(\max(1, \lfloor 0.01 \times |\mathcal{C}| \rfloor), 10)`$). Each sample $x_i$ then aggregates $p_S(c)$ over its top-*m* ($m=2$) length-normalized best-matching shapelets to form a **part-level soft label** $y_{\text{soft}}$. An auxiliary classifier $f_2(\cdot)$ is trained with $`\mathcal{L}_{\text{part}} = \alpha \cdot CE(f_2(\mathbf{s}), y_{\text{soft}})`$ ($\alpha=1.0$) to refine shapelet shapes and amplitudes without interfering with $f_1(\cdot)$.
 
 <p align="center">
   <img src="figure/part-v2.png" width="90%" alt="Part-level soft label generation">
