@@ -7,7 +7,7 @@
 <sup>1</sup>School of Computer Science, Northwestern Polytechnical University, Xi'an, China<br>
 <sup>2</sup>School of Astronautics, Beihang University, Beijing, China<br>
 <sup>3</sup>QiYuanLab, Beijing, China<br>
-<sup>*</sup>Corresponding author.
+<sub>(*Corresponding author)</sub>
 
 </div>
 
