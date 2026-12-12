@@ -2,7 +2,7 @@
 
 # Noisy-shapelet: A Neuro-Symbolic Approach for Instance-level Noisy Label Learning on Time Series Classification
 
-**Xianhui Jiang<sup>1</sup>, Tian He<sup>2</sup>, Zhigang Li<sup>3,*</sup>**
+**Xianhui Jiang<sup>1</sup>, Tian He<sup>2,3</sup>, Zhigang Li<sup>3,*</sup>**
 
 <sup>1</sup>School of Computer Science, Northwestern Polytechnical University, Xi'an, China<br>
 <sup>2</sup>School of Astronautics, Beihang University, Beijing, China<br>
